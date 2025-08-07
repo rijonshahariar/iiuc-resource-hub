@@ -74,7 +74,7 @@ const FacultyDashboard: React.FC = () => {
       setRequestDialogOpen(false);
       addNotification({
         title: 'Request Approved',
-        message: `Your request for ${resource.name} has been automatically approved.`,
+        message: `Request for ${resource.name} has been automatically approved.`,
         type: 'success'
       });
       toast({ title: 'Success', description: 'Request submitted and auto-approved', variant: 'success' });

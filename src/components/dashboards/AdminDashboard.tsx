@@ -88,14 +88,14 @@ const AdminDashboard: React.FC = () => {
         await approveRequest(selectedRequest.id, user.id);
         addNotification({
           title: 'Request Approved',
-          message: `Your request for ${selectedRequest.resourceName} has been approved.`,
+          message: `Request for ${selectedRequest.resourceName} has been approved.`,
           type: 'success'
         });
       } else {
         await denyRequest(selectedRequest.id, denyReason || 'Request denied');
         addNotification({
           title: 'Request Denied',
-          message: `Your request for ${selectedRequest.resourceName} has been denied: ${denyReason || 'No reason provided'}.`,
+          message: `Request for ${selectedRequest.resourceName} has been denied: ${denyReason || 'No reason provided'}.`,
           type: 'warning'
         });
       }

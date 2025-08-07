@@ -233,9 +233,6 @@ app.put("/resources/:id", async (req, res) => {
           approvedAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         });
-        await updateDoc(doc(toolsCollection, requestData.resourceId), {
-          available: resourceData.available - requestData.quantity
-        });
         res.send({ modifiedCount: 1 });
       } catch (error) {
         console.error('Error approving request:', error);
@@ -267,6 +264,10 @@ app.put("/resources/:id", async (req, res) => {
         await updateDoc(doc(requestCollection, id), {
           status: 'checked-out',
           updatedAt: new Date().toISOString()
+        });
+        
+        await updateDoc(doc(toolsCollection, requestData.resourceId), {
+          available: resourceData.available - requestData.quantity
         });
         res.send({ modifiedCount: 1 });
       } catch (error) {
