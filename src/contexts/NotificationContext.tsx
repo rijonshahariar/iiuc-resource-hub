@@ -35,7 +35,11 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
           ...n,
           timestamp: new Date(n.timestamp)
         }));
-        setNotifications(parsedNotifications);
+        // Filter notifications for current user or admin
+        const filteredNotifications = parsedNotifications.filter(
+          (n: Notification) => n.userId === user.id || user.role === 'admin'
+        );
+        setNotifications(filteredNotifications);
       }
     }
   }, [user]);
@@ -43,7 +47,11 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   // Save notifications to localStorage
   useEffect(() => {
     if (user && notifications.length > 0) {
-      localStorage.setItem(`notifications_${user.id}`, JSON.stringify(notifications));
+      // Store only notifications that belong to the user or are visible to admin
+      const userNotifications = notifications.filter(
+        (n: Notification) => n.userId === user.id || user.role === 'admin'
+      );
+      localStorage.setItem(`notifications_${user.id}`, JSON.stringify(userNotifications));
     }
   }, [notifications, user]);
 
@@ -54,7 +62,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   //     socket.emit('join', user.id);
   //     
   //     socket.on('notification', (notification) => {
-  //       addNotification(notification);
+  //       // Only add notification if it's for the current user or user is admin
+  //       if (notification.userId === user.id || user.role === 'admin') {
+  //         addNotification(notification);
+  //       }
   //     });
   //     
   //     return () => socket.disconnect();
@@ -72,36 +83,52 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       userId: user.id
     };
 
-    setNotifications(prev => [newNotification, ...prev]);
+    setNotifications(prev => {
+      // Only add if user is the owner or admin
+      if (newNotification.userId === user.id || user.role === 'admin') {
+        return [newNotification, ...prev];
+      }
+      return prev;
+    });
   };
 
   const markAsRead = (id: string) => {
     setNotifications(prev =>
       prev.map(notification =>
-        notification.id === id ? { ...notification, read: true } : notification
+        notification.id === id && (notification.userId === user?.id || user?.role === 'admin')
+          ? { ...notification, read: true }
+          : notification
       )
     );
   };
 
   const markAllAsRead = () => {
     setNotifications(prev =>
-      prev.map(notification => ({ ...notification, read: true }))
+      prev.map(notification =>
+        notification.userId === user?.id || user?.role === 'admin'
+          ? { ...notification, read: true }
+          : notification
+      )
     );
   };
 
   const clearNotifications = () => {
-    setNotifications([]);
     if (user) {
+      setNotifications(prev => 
+        prev.filter(notification => 
+          notification.userId !== user.id && user.role != 'admin'
+        )
+      );
       localStorage.removeItem(`notifications_${user.id}`);
     }
   };
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter(n => !n.read && (n.userId === user?.id || user?.role === 'admin')).length;
 
   return (
     <NotificationContext.Provider 
       value={{
-        notifications,
+        notifications: notifications.filter(n => n.userId === user?.id || user?.role === 'admin'),
         unreadCount,
         addNotification,
         markAsRead,
