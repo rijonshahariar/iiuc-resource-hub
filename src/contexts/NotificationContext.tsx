@@ -55,23 +55,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, [notifications, user]);
 
-  // TODO: WebSocket connection for real-time notifications
-  // useEffect(() => {
-  //   if (user) {
-  //     const socket = io('ws://localhost:5000');
-  //     socket.emit('join', user.id);
-  //     
-  //     socket.on('notification', (notification) => {
-  //       // Only add notification if it's for the current user or user is admin
-  //       if (notification.userId === user.id || user.role === 'admin') {
-  //         addNotification(notification);
-  //       }
-  //     });
-  //     
-  //     return () => socket.disconnect();
-  //   }
-  // }, [user]);
-
   const addNotification = (notification: Omit<Notification, 'id' | 'timestamp' | 'read' | 'userId'>) => {
     if (!user) return;
     

@@ -83,17 +83,6 @@ const StudentDashboard: React.FC = () => {
     }
   };
 
-  const handleReturnRequest = async (request: ResourceRequest) => {
-    try {
-      await returnRequest(request.id);
-      toast({ title: 'Success', description: `Return requested for ${request.resourceName}`, variant: 'success' });
-      fetchRequests(user?.email);
-    } catch (error) {
-      console.error('Error requesting return:', error);
-      toast({ title: 'Error', description: 'Failed to request return', variant: 'destructive' });
-    }
-  };
-
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'approved': return 'success';
