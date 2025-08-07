@@ -12,7 +12,6 @@ import { useNotifications } from '@/contexts/NotificationContext';
 import { useToast } from '@/hooks/use-toast';
 import { useResources } from '@/hooks/useResources';
 import { useRequests } from '@/hooks/useRequests';
-import { useUsers } from '@/hooks/useUsers';
 import { Users, Package, Clock, CheckCircle, XCircle, TrendingUp, AlertTriangle, Plus, Edit, Download, Send } from 'lucide-react';
 import { Resource, ResourceRequest, UsageAnalytics } from '@/types/Resource';
 
@@ -22,13 +21,11 @@ const AdminDashboard: React.FC = () => {
   const { toast } = useToast();
   const { resources, createResource, updateResource, loading: resourcesLoading, fetchResources } = useResources();
   const { requests, approveRequest, denyRequest, checkoutRequest, returnRequest, loading: requestsLoading, fetchRequests } = useRequests();
-  const { users, createUser, fetchUsers, loading: usersLoading } = useUsers();
   const [analytics, setAnalytics] = useState<UsageAnalytics | null>(null);
   const [selectedRequest, setSelectedRequest] = useState<ResourceRequest | null>(null);
   const [actionDialogOpen, setActionDialogOpen] = useState(false);
   const [addResourceDialogOpen, setAddResourceDialogOpen] = useState(false);
   const [editResourceDialogOpen, setEditResourceDialogOpen] = useState(false);
-  const [addUserDialogOpen, setAddUserDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   const [denyReason, setDenyReason] = useState('');
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
@@ -52,13 +49,6 @@ const AdminDashboard: React.FC = () => {
     location: '',
     specifications: '',
     condition: 'excellent' as Resource['condition']
-  });
-
-  const [newUser, setNewUser] = useState({
-    name: '',
-    email: '',
-    password: '',
-    role: 'student' as 'student' | 'faculty' | 'admin'
   });
 
   useEffect(() => {
@@ -140,10 +130,10 @@ const AdminDashboard: React.FC = () => {
       return;
     }
     if (editResource.quantity < (selectedResource.quantity - selectedResource.available)) {
-      toast({ 
-        title: 'Error', 
-        description: 'Cannot reduce quantity below the number of items currently checked out', 
-        variant: 'destructive' 
+      toast({
+        title: 'Error',
+        description: 'Cannot reduce quantity below the number of items currently checked out',
+        variant: 'destructive'
       });
       return;
     }
@@ -165,22 +155,6 @@ const AdminDashboard: React.FC = () => {
     } catch (error: any) {
       console.error('Error updating resource:', error);
       toast({ title: 'Error', description: error.message || 'Failed to update resource', variant: 'destructive' });
-    }
-  };
-
-  const handleAddUser = async () => {
-    if (!newUser.name || !newUser.email || !newUser.password || !newUser.role) {
-      toast({ title: 'Error', description: 'Please fill in all required fields', variant: 'destructive' });
-      return;
-    }
-    try {
-      await createUser(newUser);
-      setNewUser({ name: '', email: '', password: '', role: 'student' });
-      setAddUserDialogOpen(false);
-      toast({ title: 'Success', description: 'User added successfully', variant: 'success' });
-    } catch (error) {
-      console.error('Error adding user:', error);
-      toast({ title: 'Error', description: 'Failed to add user', variant: 'destructive' });
     }
   };
 
@@ -230,7 +204,7 @@ const AdminDashboard: React.FC = () => {
   const pendingRequests = requests.filter(r => r.status === 'pending');
   const overdueRequests = requests.filter(r => r.endDate < new Date() && r.status === 'checked-out');
   const checkedOutRequests = requests.filter(r => r.status === 'checked-out');
-  const filteredRequests = requests.filter(r => 
+  const filteredRequests = requests.filter(r =>
     r.userEmail.toLowerCase().includes(searchEmail.toLowerCase())
   );
 
@@ -403,55 +377,55 @@ const AdminDashboard: React.FC = () => {
               </Card>
             )}
 
-{overdueRequests.length > 0 ? (
-  <Card>
-    <CardHeader>
-      <CardTitle className="text-destructive">Overdue Items</CardTitle>
-      <CardDescription>Items that need to be returned</CardDescription>
-    </CardHeader>
-    <CardContent>
-      <div className="space-y-4">
-        {overdueRequests.map((request) => (
-          <div key={request.id} className="flex items-center justify-between p-4 border border-destructive rounded-lg">
-            <div className="space-y-1">
-              <h4 className="font-medium">{request.resourceName}</h4>
-              <p className="text-sm text-muted-foreground">
-                Borrowed by {request.userName}
-              </p>
-              <p className="text-xs text-destructive">
-                Due: {request.endDate.toLocaleDateString()}
-              </p>
-            </div>
-            <div className="flex space-x-2">
-              <Button
-                size="sm"
-                variant="warning"
-                onClick={() => sendOverdueNotification(request)}
-              >
-                <Send className="w-4 h-4 mr-1" />
-                Send Reminder
-              </Button>
-              <Button
-                size="sm"
-                variant="success"
-                onClick={() => confirmReturn(request)}
-              >
-                <CheckCircle className="w-4 h-4 mr-1" />
-                Confirm Return
-              </Button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </CardContent>
-  </Card>
-) : (
-  <Card>
-    <CardHeader>
-      <CardTitle className="text-destructive">No overdue items found</CardTitle>
-    </CardHeader>
-  </Card>
-)}
+            {overdueRequests.length > 0 ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-destructive">Overdue Items</CardTitle>
+                  <CardDescription>Items that need to be returned</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {overdueRequests.map((request) => (
+                      <div key={request.id} className="flex items-center justify-between p-4 border border-destructive rounded-lg">
+                        <div className="space-y-1">
+                          <h4 className="font-medium">{request.resourceName}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            Borrowed by {request.userName}
+                          </p>
+                          <p className="text-xs text-destructive">
+                            Due: {request.endDate.toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div className="flex space-x-2">
+                          <Button
+                            size="sm"
+                            variant="warning"
+                            onClick={() => sendOverdueNotification(request)}
+                          >
+                            <Send className="w-4 h-4 mr-1" />
+                            Send Reminder
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="success"
+                            onClick={() => confirmReturn(request)}
+                          >
+                            <CheckCircle className="w-4 h-4 mr-1" />
+                            Confirm Return
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-destructive">No overdue items found</CardTitle>
+                </CardHeader>
+              </Card>
+            )}
           </TabsContent>
 
           <TabsContent value="requests" className="space-y-6">
@@ -566,7 +540,7 @@ const AdminDashboard: React.FC = () => {
                         </div>
                         <div>
                           <label className="text-sm font-medium">Type *</label>
-                          <Select value={newResource.type} onValueChange={(value: Resource['type']) => 
+                          <Select value={newResource.type} onValueChange={(value: Resource['type']) =>
                             setNewResource(prev => ({ ...prev, type: value }))}>
                             <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent>
@@ -599,7 +573,7 @@ const AdminDashboard: React.FC = () => {
                           </div>
                           <div>
                             <label className="text-sm font-medium">Condition</label>
-                            <Select value={newResource.condition} onValueChange={(value: Resource['condition']) => 
+                            <Select value={newResource.condition} onValueChange={(value: Resource['condition']) =>
                               setNewResource(prev => ({ ...prev, condition: value }))}>
                               <SelectTrigger><SelectValue /></SelectTrigger>
                               <SelectContent>
@@ -658,8 +632,8 @@ const AdminDashboard: React.FC = () => {
                           <Badge variant={resource.available === 0 ? 'destructive' : 'success'}>
                             {resource.available === 0 ? 'Out of Stock' : 'Available'}
                           </Badge>
-                          <Button 
-                            size="sm" 
+                          <Button
+                            size="sm"
                             variant="outline"
                             onClick={() => openEditResourceDialog(resource)}
                           >
@@ -674,112 +648,6 @@ const AdminDashboard: React.FC = () => {
               </CardContent>
             </Card>
           </TabsContent>
-
-          {/* <TabsContent value="users" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <CardTitle>User Management</CardTitle>
-                    <CardDescription>Manage system users and their roles</CardDescription>
-                  </div>
-                  <Dialog open={addUserDialogOpen} onOpenChange={setAddUserDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button variant="hero">
-                        <Users className="w-4 h-4 mr-2" />
-                        Add User
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Add New User</DialogTitle>
-                        <DialogDescription>Create a new user account with email and password.</DialogDescription>
-                      </DialogHeader>
-                      <div className="space-y-4">
-                        <div>
-                          <label className="text-sm font-medium">Full Name *</label>
-                          <Input
-                            placeholder="e.g., John Doe"
-                            value={newUser.name}
-                            onChange={(e) => setNewUser(prev => ({ ...prev, name: e.target.value }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium">Email *</label>
-                          <Input
-                            type="email"
-                            placeholder="e.g., john.doe@iiuc.ac.bd"
-                            value={newUser.email}
-                            onChange={(e) => setNewUser(prev => ({ ...prev, email: e.target.value }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium">Password *</label>
-                          <Input
-                            type="password"
-                            placeholder="Enter password"
-                            value={newUser.password}
-                            onChange={(e) => setNewUser(prev => ({ ...prev, password: e.target.value }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium">Role *</label>
-                          <Select value={newUser.role} onValueChange={(value: 'student' | 'faculty' | 'admin') => 
-                            setNewUser(prev => ({ ...prev, role: value }))}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="student">Student</SelectItem>
-                              <SelectItem value="faculty">Faculty</SelectItem>
-                              <SelectItem value="admin">Admin</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button onClick={handleAddUser} className="flex-1" variant="hero">Create User</Button>
-                          <Button variant="outline" onClick={() => setAddUserDialogOpen(false)} className="flex-1">Cancel</Button>
-                        </div>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {usersLoading ? (
-                    <div className="text-center py-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                      <p className="text-sm text-muted-foreground mt-2">Loading users...</p>
-                    </div>
-                  ) : users.length === 0 ? (
-                    <div className="text-center py-8">
-                      <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                      <p className="text-muted-foreground">No users found</p>
-                    </div>
-                  ) : (
-                    users.map((user) => (
-                      <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="space-y-1">
-                          <h4 className="font-medium">{user.name}</h4>
-                          <p className="text-sm text-muted-foreground">{user.email}</p>
-                          <p className="text-xs text-muted-foreground">Username: {user.username}</p>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <Badge variant={user.role === 'admin' ? 'destructive' : user.role === 'faculty' ? 'warning' : 'secondary'}>
-                            {user.role.toUpperCase()}
-                          </Badge>
-                          {user.createdAt && (
-                            <p className="text-xs text-muted-foreground">
-                              Created: {user.createdAt.toLocaleDateString()}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent> */}
 
           <TabsContent value="analytics" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -884,7 +752,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <Button 
+                  <Button
                     onClick={() => handleRequestAction('approve')}
                     className="flex-1"
                     variant="success"
@@ -893,7 +761,7 @@ const AdminDashboard: React.FC = () => {
                     <CheckCircle className="w-4 h-4 mr-2" />
                     Approve Request
                   </Button>
-                  <Button 
+                  <Button
                     onClick={() => handleRequestAction('deny')}
                     className="flex-1"
                     variant="destructive"
@@ -925,7 +793,7 @@ const AdminDashboard: React.FC = () => {
               </div>
               <div>
                 <label className="text-sm font-medium">Type *</label>
-                <Select value={editResource.type} onValueChange={(value: Resource['type']) => 
+                <Select value={editResource.type} onValueChange={(value: Resource['type']) =>
                   setEditResource(prev => ({ ...prev, type: value }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -958,7 +826,7 @@ const AdminDashboard: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-sm font-medium">Condition</label>
-                  <Select value={editResource.condition} onValueChange={(value: Resource['condition']) => 
+                  <Select value={editResource.condition} onValueChange={(value: Resource['condition']) =>
                     setEditResource(prev => ({ ...prev, condition: value }))}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>

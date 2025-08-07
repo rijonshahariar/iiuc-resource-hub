@@ -39,7 +39,6 @@ const FacultyDashboard: React.FC = () => {
     }
   }, [user, fetchRequests]);
 
-  // Handle creating a new resource request with auto-approval and 1-week limit
   const handleCreateRequest = async () => {
     if (!user || !newRequest.resourceId || !newRequest.purpose || !newRequest.startDate || !newRequest.quantity) {
       toast({ title: 'Error', description: 'Please fill in all required fields', variant: 'destructive' });
@@ -82,18 +81,6 @@ const FacultyDashboard: React.FC = () => {
     } catch (error) {
       console.error('Error creating request:', error);
       toast({ title: 'Error', description: 'Failed to submit request', variant: 'destructive' });
-    }
-  };
-
-  // Handle requesting a return
-  const handleReturnRequest = async (request: ResourceRequest) => {
-    try {
-      await returnRequest(request.id);
-      toast({ title: 'Success', description: `Return requested for ${request.resourceName}`, variant: 'success' });
-      fetchRequests(user?.email);
-    } catch (error) {
-      console.error('Error requesting return:', error);
-      toast({ title: 'Error', description: 'Failed to request return', variant: 'destructive' });
     }
   };
 
@@ -175,7 +162,7 @@ const FacultyDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-warning">High</div>
-              <p className="text-xs text-muted-foreground">Faculty privileges</p>
+              <p className="text-xs text-muted-foreground">Faculty privilege</p>
             </CardContent>
           </Card>
           <Card>
@@ -300,11 +287,6 @@ const FacultyDashboard: React.FC = () => {
                     <Badge variant={getStatusColor(request.status)}>
                       {request.status.replace('-', ' ').toUpperCase()}
                     </Badge>
-                    {/* {request.status === 'checked-out' && (
-                      <Button size="sm" variant="outline" onClick={() => handleReturnRequest(request)}>
-                        Request Return
-                      </Button>
-                    )} */}
                   </div>
                 </div>
               ))}
