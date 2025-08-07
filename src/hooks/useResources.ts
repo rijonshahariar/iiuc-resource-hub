@@ -9,7 +9,7 @@ export const useResources = () => {
   const fetchResources = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:5000/resources');
+      const response = await fetch('https://iiuc-resource-backend.onrender.com/resources');
       const data = await response.json();
       setResources(data.map(item => ({
         ...item,
@@ -24,7 +24,7 @@ export const useResources = () => {
 
   const createResource = async (resource: Omit<Resource, 'id' | 'createdAt' | 'available'>) => {
     try {
-      const response = await fetch('http://localhost:5000/resources', {
+      const response = await fetch('https://iiuc-resource-backend.onrender.com/resources', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...resource, createdAt: new Date().toISOString() })
@@ -40,7 +40,7 @@ export const useResources = () => {
   // useResources.ts
 const updateResource = async (id: string, resource: Omit<Resource, 'id' | 'createdAt' | 'available'>) => {
   try {
-    const response = await fetch(`http://localhost:5000/resources/${id}`, {
+    const response = await fetch(`https://iiuc-resource-backend.onrender.com/resources/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...resource, updatedAt: new Date().toISOString() })

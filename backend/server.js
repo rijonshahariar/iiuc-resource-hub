@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const { initializeApp } = require('firebase/app');
 const { getFirestore, collection, doc, setDoc, getDocs, getDoc, updateDoc, deleteDoc, query, where, orderBy, addDoc } = require('firebase/firestore');
-const { getAuth, createUserWithEmailAndPassword } = require('firebase/auth');
+const { getAuth } = require('firebase/auth');
 require('dotenv').config();
 
 const port = process.env.PORT || 5000;
@@ -30,74 +30,8 @@ const auth = getAuth(firebaseApp);
 
 async function run() {
   try {
-    const userCollection = collection(db, 'users');
     const toolsCollection = collection(db, 'resources');
     const requestCollection = collection(db, 'requests');
-
-    // Create user in Firebase Auth and Firestore
-    app.post("/users", async (req, res) => {
-      const { email, password, name, role } = req.body;
-      if (!email || !password || !name || !role) {
-        return res.status(400).send({ error: 'Missing required fields' });
-      }
-      try {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const userData = {
-          email,
-          name,
-          role,
-          username: email.split('@')[0],
-          createdAt: new Date().toISOString()
-        };
-        await setDoc(doc(userCollection, userCredential.user.uid), userData);
-        res.send({ id: userCredential.user.uid, ...userData });
-      } catch (error) {
-        console.error('Error creating user:', error);
-        res.status(500).send({ error: error.message });
-      }
-    });
-
-    // Get all users
-    app.get("/users", async (req, res) => {
-      const querySnapshot = await getDocs(userCollection);
-      const result = [];
-      querySnapshot.forEach((doc) => {
-        result.push({ id: doc.id, ...doc.data() });
-      });
-      res.send(result);
-    });
-
-    // Update user role by ID
-    app.put("/usersById", async (req, res) => {
-      const id = req.query.id;
-      const { role } = req.body;
-      if (!id || !role) {
-        return res.status(400).send({ error: 'Missing id or role' });
-      }
-      try {
-        await updateDoc(doc(userCollection, id), { role });
-        res.send({ modifiedCount: 1 });
-      } catch (error) {
-        console.error('Error updating user:', error);
-        res.status(500).send({ error: error.message });
-      }
-    });
-
-    // Get user by email
-    app.get("/usersByEmail", async (req, res) => {
-      const email = req.query.email;
-      if (!email) {
-        return res.status(400).send({ error: 'Missing email' });
-      }
-      const q = query(userCollection, where("email", "==", email));
-      const querySnapshot = await getDocs(q);
-      if (!querySnapshot.empty) {
-        const doc = querySnapshot.docs[0];
-        res.send({ id: doc.id, ...doc.data() });
-      } else {
-        res.status(404).send({ error: 'User not found' });
-      }
-    });
 
     // Create resource
     app.post("/resources", async (req, res) => {

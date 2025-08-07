@@ -126,7 +126,7 @@ PORT=5000
 ### Frontend
 ```bash
 # Create .env.local file
-VITE_API_URL=http://localhost:5000
+VITE_API_URL=https://iiuc-resource-backend.onrender.com
 ```
 
 ## Usage Examples
