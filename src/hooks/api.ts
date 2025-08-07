@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getAuth } from 'firebase/auth';
 import { Resource, ResourceRequest, UsageAnalytics } from '../types/Resource';
 
-const API_BASE_URL = 'https://iiuc-resource-backend.onrender.com';
+const API_BASE_URL = 'https://iiuc-resource-backend-production.up.railway.app';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

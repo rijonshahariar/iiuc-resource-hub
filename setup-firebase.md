@@ -42,7 +42,7 @@
 2. **Environment variables:**
    Create a `.env.local` file in the root directory:
    ```
-   VITE_API_URL=https://iiuc-resource-backend.onrender.com
+   VITE_API_URL=https://iiuc-resource-backend-production.up.railway.app
    ```
 
 3. **Start the frontend:**

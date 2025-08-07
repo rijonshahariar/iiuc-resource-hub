@@ -9,8 +9,8 @@ export const useRequests = () => {
     setLoading(true);
     try {
       const url = email
-        ? `https://iiuc-resource-backend.onrender.com/requestsByEmail?email=${email}`
-        : 'https://iiuc-resource-backend.onrender.com/requests';
+        ? `https://iiuc-resource-backend-production.up.railway.app/requestsByEmail?email=${email}`
+        : 'https://iiuc-resource-backend-production.up.railway.app/requests';
       const response = await fetch(url);
       const data = await response.json();
   
@@ -39,7 +39,7 @@ export const useRequests = () => {
 
   const createRequest = async (request: Omit<ResourceRequest, 'id' | 'createdAt' | 'updatedAt' | 'status'>) => {
     try {
-      const response = await fetch('https://iiuc-resource-backend.onrender.com/requests', {
+      const response = await fetch('https://iiuc-resource-backend-production.up.railway.app/requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...request, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() })
@@ -60,7 +60,7 @@ export const useRequests = () => {
 
   const approveRequest = async (id: string, approvedBy: string) => {
     try {
-      await fetch(`https://iiuc-resource-backend.onrender.com/requests/${id}/approve`, {
+      await fetch(`https://iiuc-resource-backend-production.up.railway.app/requests/${id}/approve`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ approvedBy })
@@ -74,7 +74,7 @@ export const useRequests = () => {
 
   const denyRequest = async (id: string, reason: string) => {
     try {
-      await fetch(`https://iiuc-resource-backend.onrender.com/requests/${id}/deny`, {
+      await fetch(`https://iiuc-resource-backend-production.up.railway.app/requests/${id}/deny`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason })
@@ -88,7 +88,7 @@ export const useRequests = () => {
 
   const checkoutRequest = async (id: string) => {
     try {
-      await fetch(`https://iiuc-resource-backend.onrender.com/requests/${id}/checkout`, {
+      await fetch(`https://iiuc-resource-backend-production.up.railway.app/requests/${id}/checkout`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' }
       });
@@ -101,7 +101,7 @@ export const useRequests = () => {
 
   const returnRequest = async (id: string) => {
     try {
-      await fetch(`https://iiuc-resource-backend.onrender.com/requests/${id}/return`, {
+      await fetch(`https://iiuc-resource-backend-production.up.railway.app/requests/${id}/return`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' }
       });

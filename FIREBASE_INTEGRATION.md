@@ -126,7 +126,7 @@ PORT=5000
 ### Frontend
 ```bash
 # Create .env.local file
-VITE_API_URL=https://iiuc-resource-backend.onrender.com
+VITE_API_URL=https://iiuc-resource-backend-production.up.railway.app
 ```
 
 ## Usage Examples

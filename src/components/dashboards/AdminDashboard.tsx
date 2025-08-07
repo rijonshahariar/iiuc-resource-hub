@@ -64,7 +64,7 @@ const AdminDashboard: React.FC = () => {
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
-        const response = await fetch('https://iiuc-resource-backend.onrender.com/analytics');
+        const response = await fetch('https://iiuc-resource-backend-production.up.railway.app/analytics');
         const data = await response.json();
         setAnalytics({
           ...data,
